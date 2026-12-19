@@ -1,0 +1,19 @@
+# Recovering the deleted generator in tri-ordinarization
+
+Let $n=g-1$. Suppose we can delete a generator $k\ge n$ from an eligible genus-$g$ semigroup $S$ to produce an eligible semigroup of genus $g+1$ at the same depth. Assume that for each old gap $j$ with $n\le j<k$ there is a positive member $b<n$ such that $j+b$ is also a gap. Then the map from such marked semigroups to their deletion images is injective, even when the deletion position varies between inputs. Choosing a deletion for each eligible input gives an injection of the whole covered subfamily.
+
+If two images agreed and the first deleted position $k$ were smaller than the second position $\ell$, then $k$ would already have been a gap in the second input. Choose the corresponding witness $b$ from that input. It survives both deletions and belongs to both original semigroups. Because $k$ belongs to the first original semigroup, its sum with $b$ survives deletion of $k$, while that sum is a gap in the second input and in its image. This is a contradiction. With equal deletion positions, adding that position back recovers the common original semigroup.
+
+Deleting a generator below the third-largest gap preserves eligibility if it is at or above the cutoff and the cutoff becomes or remains a gap. For example, the genus-ten depth-two semigroup with gaps $\{1,2,3,4,6,7,9,12,14,17\}$ can delete $11$. The earlier gap $9$ is blocked by the member $5$ because $9+5=14$ is a gap. The number $10$ is already a member and equals $5+5$. The new gaps are $\{1,2,3,4,6,7,9,11,12,14,17\}$, with the same multiplicity, depth, and three largest gaps.
+
+Compile the frozen `lean/targets/proposition/Target.lean` as `Target.olean` on the Lean search path, then compile `TailGenerator.lean` and check `CanonicalDeletion.lean`. The checks passed Lean 4.35.0 at trust level zero with warnings treated as errors using Mathlib revision `56a005855ea17e0b0958f73ec801ae140b0a1679`. The original result remains open for classes without an admissible deletion and for overlaps with other constructions. [Earlier two-position deletion](https://github.com/lean4human/L4H-20261217-201401-B9AF-SerradillaMerineroTriOrdinarizationMonotonicity/issues/2#issuecomment-7830967170) · [Frozen target](https://github.com/lean4human/L4H-20261217-201401-B9AF-SerradillaMerineroTriOrdinarizationMonotonicity/blob/2083affec205e4ecc39883d5f3c7b816a2fdc7d8/lean/targets/proposition/Target.lean)
+
+Developed in Codex with GPT-6 and shared under CC BY 4.0.
+
+## Checking the third-gap swap
+
+When the third-largest gap $F_3$ is at least twice the multiplicity $m$, `GapCriterion.lean` characterizes additive closure after the swap. For the ordered top gaps $F_1>F_2>F_3$, the criterion is $F_1<F_3+2m$, $F_2<F_3+m$, and either $F_1-F_3=m$ or $F_1-F_3$ is a gap. The two bounds use the earlier span lemmas now included in `MultiplicityTwo.lean`. Removing the multiplicity preserves closure because no two retained positive members sum to it. Above $F_3$, only $F_1$ and $F_2$ are gaps. The second bound rules out hitting $F_2$ by adding a retained positive member to $F_3$, and the last condition handles $F_1$. The first bound rules out hitting either gap with $2F_3$.
+
+If every integer strictly between $m$ and $2m$ is a gap, the two bounds alone suffice. The bounds require the additional test in general. For example, the genus-16 semigroup with gaps $1,2,3,4,5,6,7,8,10,11,13,14,15,19,22,31$ has multiplicity 9 and top gaps 31, 22, and 19. Both bounds hold, but 12 remains a member after deleting 9, so adjoining 19 would require adjoining the gap $19+12=31$.
+
+Compile `MultiplicityTwo.lean` after the frozen target and then compile `GapCriterion.lean` in the same environment. Lean 4.35.0 checked both modules with `--trust=0 -DwarningAsError=true`. The two criteria use only `propext`, `Classical.choice`, and `Quot.sound`. The count comparison at arbitrary depth and genus remains open.
